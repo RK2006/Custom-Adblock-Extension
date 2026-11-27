@@ -20,6 +20,8 @@ From `chrome://extensions`, open **Details → Extension options** for Custom Ad
 
 The guard applies to the exact hostname and scheme you select. It blocks blank and cross-origin `window.open()` calls from the top-level page. Normal links and direct same-origin `window.open()` calls still work. It may also block legitimate script-opened cross-origin windows on that site, such as a sign-in dialog. If the page breaks, choose **Disable** in Extension options and reload. Popups initiated by other mechanisms or from embedded frames can need a separate rule.
 
+On `crackstreams.sc`, the guard also prevents the embedded player from opening new tabs. This applies to the player frame regardless of the ad destination. If a player option stops working, disable the guard and reload the page.
+
 ## Auto-skip YouTube ads
 
 Open **Details → Extension options**, choose **Enable auto-skip**, approve access to `www.youtube.com`, and reload any open YouTube tabs. Auto-skip clicks the player's Skip Ad button once it is visible and enabled. It does not change playback speed or affect unskippable ads. To turn it off, choose **Disable auto-skip** and reload your YouTube tabs.
