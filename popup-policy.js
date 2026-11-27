@@ -2,6 +2,13 @@ export const monitorPermission = { permissions: ['webNavigation'] };
 export const suggestionPrefix = 'popupSuggestion:';
 export const choicePrefix = 'popupChoice:';
 
+export function pendingSuggestions(session, choices) {
+  return Object.entries(session)
+    .filter(([key]) => key.startsWith(suggestionPrefix))
+    .map(([key, entry]) => ({ ...entry, origin: key.slice(suggestionPrefix.length) }))
+    .filter(({ origin }) => !choices[choicePrefix + origin]);
+}
+
 export function webUrl(value) {
   if (!URL.canParse(value)) return;
   const url = new URL(value);

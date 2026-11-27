@@ -4,22 +4,58 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Custom Adblock settings</title>
+  <link rel="stylesheet" href="extension-ui.css">
   <script src="options.js" defer></script>
+  <script src="popup-suggestions.js" type="module"></script>
 </head>
-<body>
-  <h1>Custom Adblock settings</h1>
-  <h2>Popup guard</h2>
-  <p>On the chosen site, block scripts from opening blank or cross-origin windows. Normal links still work.</p>
-  <form>
-    <label for="site">Site URL</label>
-    <input id="site" type="url" required placeholder="https://example.com/" disabled>
-    <button id="enable" disabled>Enable</button>
-    <button id="disable" type="button" disabled>Disable</button>
-  </form>
-  <p id="status" role="status">Loading settings…</p>
-  <h2>YouTube auto-skip</h2>
-  <p>Click YouTube’s Skip Ad button automatically when it becomes available.</p>
-  <button id="youtube-toggle" type="button" disabled>Enable auto-skip</button>
-  <p id="youtube-status" role="status">Loading settings…</p>
+<body class="settings" data-view="settings">
+  <main>
+    <header class="page-header"><h1>Custom Adblock settings</h1></header>
+    <section class="panel" id="popup-alerts">
+      <header class="page-header"><h2>Popup alerts</h2><span id="monitor-chip" class="chip">Loading</span></header>
+      <p id="popup-summary" class="muted" role="status"></p>
+      <button id="monitor-toggle" class="primary" type="button" disabled>Enable alerts</button>
+      <p id="monitor-status" class="muted" role="status"></p>
+      <div id="suggestions" class="alert-panel" hidden>
+        <h3 id="pending-heading">Sites to review</h3>
+        <ul id="suggestion-list" class="site-list"></ul>
+      </div>
+      <div id="choices" class="saved-sites">
+        <h3 id="choice-heading">Saved sites</h3>
+        <div class="filters" id="site-filters" hidden>
+          <label for="site-search">Find a site</label>
+          <input id="site-search" type="search" placeholder="Search by domain">
+          <label for="choice-filter">Decision</label>
+          <select id="choice-filter">
+            <option value="all">All decisions</option>
+            <option value="strict">Strict mode</option>
+            <option value="ignore">Ignored</option>
+          </select>
+        </div>
+        <ul id="choice-list" class="site-list"></ul>
+        <p id="choice-summary" class="muted" role="status"></p>
+        <button id="show-more" type="button" hidden>Show more</button>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Manual popup guard</h2>
+      <p>Block script-opened tabs on one chosen site.</p>
+      <form>
+        <label for="site">Site URL</label>
+        <div class="controls">
+          <input id="site" type="url" required placeholder="https://example.com/" disabled>
+          <button id="enable" class="primary" disabled>Enable</button>
+          <button id="disable" type="button" disabled>Disable</button>
+        </div>
+      </form>
+      <p id="status" class="muted" role="status">Loading settings…</p>
+    </section>
+    <section class="panel">
+      <h2>YouTube auto-skip</h2>
+      <p>Click YouTube’s Skip Ad button automatically when it becomes available.</p>
+      <button id="youtube-toggle" class="primary" type="button" disabled>Enable auto-skip</button>
+      <p id="youtube-status" class="muted" role="status">Loading settings…</p>
+    </section>
+  </main>
 </body>
 </html>

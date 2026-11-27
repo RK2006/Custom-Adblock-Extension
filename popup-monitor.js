@@ -1,4 +1,4 @@
-import { choicePrefix, monitorPermission, popupReason, suggestionPrefix, webUrl } from './popup-policy.js';
+import { choicePrefix, monitorPermission, pendingSuggestions, popupReason, suggestionPrefix, webUrl } from './popup-policy.js';
 
 async function inspectNewTab(details) {
   const navigation = chrome.webNavigation;
@@ -16,7 +16,7 @@ async function inspectNewTab(details) {
   if (choice === 'strict') {
     if (await chrome.permissions.contains(monitorPermission)) await chrome.tabs.remove(details.tabId);
   } else if (!choice && await chrome.permissions.contains(monitorPermission)) {
-    await chrome.storage.session.set({ [suggestionPrefix + source.origin]: { reason } });
+    await chrome.storage.session.set({ [suggestionPrefix + source.origin]: { reason, seenAt: Date.now() } });
   }
 }
 
@@ -35,9 +35,12 @@ async function refreshBadge() {
   const [session, choices, enabled] = await Promise.all([
     chrome.storage.session.get(null), chrome.storage.local.get(null), chrome.permissions.contains(monitorPermission),
   ]);
-  const pending = enabled && Object.keys(session).some(key => key.startsWith(suggestionPrefix) &&
-    !choices[choicePrefix + key.slice(suggestionPrefix.length)]);
-  await chrome.action.setBadgeText({ text: pending ? '!' : '' });
+  const count = enabled ? pendingSuggestions(session, choices).length : 0;
+  await Promise.all([
+    chrome.action.setBadgeBackgroundColor({ color: '#b42318' }),
+    chrome.action.setBadgeText({ text: count > 99 ? '99+' : count ? String(count) : '' }),
+    chrome.action.setTitle({ title: count ? `Custom Adblock · ${count} popup ${count === 1 ? 'alert' : 'alerts'}` : 'Custom Adblock' }),
+  ]);
 }
 
 listenForNewTabs();

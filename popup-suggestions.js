@@ -1,9 +1,16 @@
-import { choicePrefix, monitorPermission, suggestionPrefix } from './popup-policy.js';
+import { choicePrefix, monitorPermission, pendingSuggestions, suggestionPrefix } from './popup-policy.js';
 
 const toggle = document.querySelector('#monitor-toggle');
 const status = document.querySelector('#monitor-status');
 const suggestionList = document.querySelector('#suggestion-list');
 const choiceList = document.querySelector('#choice-list');
+const search = document.querySelector('#site-search');
+const filter = document.querySelector('#choice-filter');
+const showMore = document.querySelector('#show-more');
+const toolbar = document.body.dataset.view === 'toolbar';
+const pageSize = 10;
+let visibleChoices = pageSize;
+let savedChoices = [];
 let monitorEnabled = false;
 
 function button(label, action) {
@@ -28,41 +35,72 @@ async function saveChoice(origin, choice) {
   await chrome.storage.session.remove(suggestionPrefix + origin);
 }
 
+function siteItem(origin, explanation, ...actions) {
+  const item = document.createElement('li');
+  const title = document.createElement('strong');
+  title.textContent = origin;
+  const detail = document.createElement('p');
+  detail.className = 'muted';
+  detail.textContent = explanation;
+  const controls = document.createElement('div');
+  controls.className = 'controls';
+  controls.append(...actions);
+  item.append(title, detail, controls);
+  return item;
+}
+
+function renderChoices() {
+  const query = search.value.toLowerCase().trim();
+  const matches = savedChoices.filter(({ origin, choice }) => origin.toLowerCase().includes(query) &&
+    (filter.value === 'all' || choice === filter.value));
+  choiceList.replaceChildren(...matches.slice(0, visibleChoices).map(({ origin, choice }) =>
+    siteItem(origin, choice === 'strict' ? 'Strict mode' : 'Ignored', button('Forget choice', async () => {
+      await chrome.storage.session.remove(suggestionPrefix + origin);
+      await chrome.storage.local.remove(choicePrefix + origin);
+    }))));
+  document.querySelector('#site-filters').hidden = savedChoices.length === 0;
+  document.querySelector('#choice-heading').textContent = `Saved sites (${savedChoices.length})`;
+  document.querySelector('#choice-summary').textContent = !savedChoices.length ? 'No site choices saved yet.'
+    : !matches.length ? 'No sites match your filters.'
+    : `Showing ${Math.min(visibleChoices, matches.length)} of ${matches.length} matching sites.`;
+  showMore.hidden = matches.length <= visibleChoices;
+}
+
 async function refresh() {
   const [enabled, pending, choices] = await Promise.all([
     chrome.permissions.contains(monitorPermission), chrome.storage.session.get(null), chrome.storage.local.get(null),
   ]);
   monitorEnabled = enabled;
-  toggle.textContent = enabled ? 'Turn off suggestions and strict mode' : 'Enable suggestions';
+  toggle.textContent = enabled ? 'Turn off alerts and strict mode' : 'Enable alerts';
   toggle.disabled = false;
-  suggestionList.replaceChildren();
-  choiceList.replaceChildren();
+  toggle.hidden = toolbar && enabled;
+  document.querySelector('#monitor-chip').textContent = enabled ? 'Enabled' : 'Off';
+  const alerts = enabled ? pendingSuggestions(pending, choices) : [];
+  alerts.sort((a, b) => (b.seenAt ?? 0) - (a.seenAt ?? 0));
+  const visible = toolbar ? alerts.slice(0, 3) : alerts;
+  const count = alerts.length;
+  document.querySelector('#popup-summary').textContent = !enabled ? 'Get an alert when a site opens a possible ad tab.'
+    : !count ? 'No popup alerts to review.'
+    : 'Strict mode closes matching tabs from the chosen site, including some legitimate tabs from embedded widgets.';
+  document.querySelector('#pending-heading').textContent = toolbar && count > visible.length
+    ? `Latest ${visible.length} of ${count} alerts` : `Sites to review (${count})`;
+  suggestionList.replaceChildren(...visible.map(({ origin, reason }) => {
+    const strict = button('Enable strict mode', () => saveChoice(origin, 'strict'));
+    strict.className = 'primary';
+    return siteItem(origin, reason === 'ad-destination' ? 'Ad campaign link' : 'New tab from an embedded frame',
+      strict, button('Ignore this site', () => saveChoice(origin, 'ignore')));
+  }));
+  document.querySelector('#suggestions').hidden = !count;
 
-  for (const [key, entry] of Object.entries(pending)) {
-    if (!enabled || !key.startsWith(suggestionPrefix)) continue;
-    const origin = key.slice(suggestionPrefix.length);
-    if (choices[choicePrefix + origin]) continue;
-    const item = document.createElement('li');
-    const reason = entry.reason === 'ad-destination' ? 'ad campaign link' : 'new tab from an embedded frame';
-    item.append(`${origin} — ${reason}`, document.createElement('br'),
-      button('Enable strict mode', () => saveChoice(origin, 'strict')),
-      button('Ignore this site', () => saveChoice(origin, 'ignore')));
-    suggestionList.append(item);
+  savedChoices = Object.entries(choices).filter(([key]) => key.startsWith(choicePrefix))
+    .map(([key, choice]) => ({ origin: key.slice(choicePrefix.length), choice }))
+    .sort((a, b) => a.origin.localeCompare(b.origin));
+  if (toolbar) {
+    document.querySelector('#site-settings').textContent = count > visible.length
+      ? 'See all alerts and manage sites' : `Manage sites (${savedChoices.length} saved)`;
+  } else {
+    renderChoices();
   }
-
-  for (const [key, choice] of Object.entries(choices)) {
-    if (!key.startsWith(choicePrefix)) continue;
-    const origin = key.slice(choicePrefix.length);
-    const item = document.createElement('li');
-    item.append(`${origin} — ${choice === 'strict' ? 'Strict mode' : 'Ignored'}`,
-      document.createElement('br'), button('Forget choice', async () => {
-        await chrome.storage.session.remove(suggestionPrefix + origin);
-        await chrome.storage.local.remove(key);
-      }));
-    choiceList.append(item);
-  }
-  document.querySelector('#suggestions').hidden = !suggestionList.childElementCount;
-  document.querySelector('#choices').hidden = !choiceList.childElementCount;
 }
 
 toggle.addEventListener('click', async () => {
@@ -70,10 +108,10 @@ toggle.addEventListener('click', async () => {
   try {
     if (monitorEnabled) {
       await chrome.permissions.remove(monitorPermission);
-      status.textContent = 'Suggestions and strict mode are off. Your choices are saved.';
+      status.textContent = 'Alerts and strict mode are off. Your choices are saved.';
     } else {
       const granted = await chrome.permissions.request(monitorPermission);
-      status.textContent = granted ? 'Suggestions are on. Look for a ! badge after a possible ad tab opens.'
+      status.textContent = granted ? 'Alerts are on. Look for the red count on the toolbar icon.'
         : 'Permission was declined.';
     }
     await refresh();
@@ -83,5 +121,15 @@ toggle.addEventListener('click', async () => {
   }
 });
 
-document.querySelector('#open-options').addEventListener('click', () => chrome.runtime.openOptionsPage());
+function resetChoicePage() {
+  visibleChoices = pageSize;
+  renderChoices();
+}
+
+search?.addEventListener('input', resetChoicePage);
+filter?.addEventListener('change', resetChoicePage);
+showMore?.addEventListener('click', () => {
+  visibleChoices += pageSize;
+  renderChoices();
+});
 refresh().catch(error => { status.textContent = error.message; });

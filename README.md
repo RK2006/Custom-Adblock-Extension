@@ -24,7 +24,7 @@ On `crackstreams.sc`, the guard also prevents the embedded player from opening n
 
 ## Get popup suggestions automatically
 
-Open Custom Adblock from Chrome’s toolbar or Extensions menu, click **Enable suggestions**, and approve Chrome’s navigation permission. A **!** badge appears when Chrome reports a possible ad tab, such as an external tab opened from a cross-origin iframe. Open the toolbar panel to **Enable strict mode** or **Ignore this site**. You can undo either decision with **Forget choice**.
+Open Custom Adblock from Chrome’s toolbar or Extensions menu, click **Enable alerts**, and approve Chrome’s navigation permission. Pin the extension to see the red badge with the number of sites to review. The toolbar shows the three most recent alerts and lets you **Enable strict mode** or **Ignore this site**. Choose **Manage sites** for the full alert list and searchable saved decisions, or to undo a decision with **Forget choice**.
 
 Strict mode closes future matching tabs after they open, so a tab may appear briefly. It can also close legitimate tabs from an embedded widget. Suggestions use the opener and first destination Chrome reports, so some redirects and popups will go unnoticed. Turning off suggestions pauses strict mode as well and keeps your saved choices. The existing manual popup guard has its own settings.
 
