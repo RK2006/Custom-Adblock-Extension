@@ -1,0 +1,21 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": ["doubleclick.net"],
+      "domainType": "thirdParty",
+      "excludedResourceTypes": ["main_frame"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "|http://127.0.0.1:8765/test/adblock.html?custom-adblock-test=blocked|",
+      "resourceTypes": ["xmlhttprequest"]
+    }
+  }
+]

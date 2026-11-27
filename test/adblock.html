@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Custom Adblock smoke test</title>
+</head>
+<body>
+  <h1>Custom Adblock smoke test</h1>
+  <p id="result" role="status">Checking requests…</p>
+  <script>
+    async function checkRequests() {
+      const result = document.querySelector('#result');
+      if (location.origin !== 'http://127.0.0.1:8765') {
+        result.textContent = 'Open this page at http://127.0.0.1:8765/test/adblock.html.';
+        return;
+      }
+
+      try {
+        const control = await fetch('?custom-adblock-test=allowed', { cache: 'no-store' });
+        if (!control.ok) throw new Error(`HTTP ${control.status}`);
+      } catch (error) {
+        result.textContent = `Test inconclusive. The control request failed: ${error.message}`;
+        return;
+      }
+
+      try {
+        const probe = await fetch('?custom-adblock-test=blocked', { cache: 'no-store' });
+        result.textContent = probe.ok
+          ? 'FAIL: Both requests got through. Check that the extension is enabled and reload.'
+          : `Test inconclusive. The probe returned HTTP ${probe.status}.`;
+      } catch {
+        result.textContent = 'PASS: The control request loaded and the test request was blocked.';
+      }
+    }
+
+    checkRequests();
+  </script>
+</body>
+</html>
