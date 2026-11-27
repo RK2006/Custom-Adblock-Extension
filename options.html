@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom Adblock settings</title>
+  <script src="options.js" defer></script>
+</head>
+<body>
+  <h1>Custom Adblock settings</h1>
+  <h2>Popup guard</h2>
+  <p>On the chosen site, block scripts from opening blank or cross-origin windows. Normal links still work.</p>
+  <form>
+    <label for="site">Site URL</label>
+    <input id="site" type="url" required placeholder="https://example.com/" disabled>
+    <button id="enable" disabled>Enable</button>
+    <button id="disable" type="button" disabled>Disable</button>
+  </form>
+  <p id="status" role="status">Loading settings…</p>
+</body>
+</html>

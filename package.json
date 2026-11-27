@@ -1,0 +1,7 @@
+{
+  "name": "custom-adblock",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": { "update:filters": "node scripts/update-filters.mjs" },
+  "devDependencies": { "@adguard/dnr-converter": "2.1.1" }
+}

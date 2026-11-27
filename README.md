@@ -1,12 +1,24 @@
 # Custom Adblock
 
-A small Manifest V3 extension for Chrome. It starts with one rule for third-party DoubleClick requests and a separate rule for the local smoke test. Chrome applies the rules directly, with no background script or build step.
+A Manifest V3 ad blocker for Chrome with a bundled EasyList network ruleset, custom rules in `rules.json`, and an optional popup guard. Chrome applies the bundled rules directly. You can load the extension without installing Node or running a build.
 
 ## Install in Chrome
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and select this repository folder, which contains `manifest.json`.
 3. After editing `rules.json`, click **Reload** on the extension card and refresh the page you are testing.
+
+## Update EasyList
+
+With Node.js 22 or newer, run `npm ci` and then `npm run update:filters` from the repository folder. Reload the extension after updating. The script downloads [EasyList](https://easylist.to/easylist/easylist.txt) and uses [AdGuard's DNR converter](https://github.com/AdguardTeam/tsurlfilter/tree/master/packages/dnr-converter) to regenerate `easylist.json` separately from `rules.json`. It keeps supported network exceptions and caps the generated file at 29,900 rules to leave space for custom rules. Cosmetic rules and unsupported filters are omitted. The build prints conversion and omission counts.
+
+The generated rules are adapted from [the EasyList authors](https://easylist.to/) and shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). See the [upstream licence](https://easylist.to/pages/licence.html).
+
+## Block script-opened ad tabs on one site
+
+From `chrome://extensions`, open **Details → Extension options** for Custom Adblock. Paste the URL of the page where you see the ad tabs, select **Enable**, approve the site permission, and reload that page.
+
+The guard applies to the exact hostname and scheme you select. It blocks blank and cross-origin `window.open()` calls from the top-level page. Normal links and direct same-origin `window.open()` calls still work. It may also block legitimate script-opened cross-origin windows on that site, such as a sign-in dialog. If the page breaks, choose **Disable** in Extension options and reload. Popups initiated by other mechanisms or from embedded frames can need a separate rule.
 
 ## Verify locally
 
@@ -17,3 +29,5 @@ python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
 Open `http://127.0.0.1:8765/test/adblock.html` in Chrome. With the extension enabled, the page should report **PASS**. Disable the extension and reload the page to confirm it reports **FAIL**, then re-enable the extension. In DevTools → Network, the blocked test request should show `ERR_BLOCKED_BY_CLIENT` when the extension is enabled. Press Ctrl+C in the terminal to stop the test server.
+
+To test the popup guard, enable it for `http://127.0.0.1:8765/` and open `http://127.0.0.1:8765/test/popup.html`. The simulated Play button should report **Popup blocked**, and the regular new-tab link should still open. Disable the guard and reload the fixture to confirm the Play button can open a tab again.

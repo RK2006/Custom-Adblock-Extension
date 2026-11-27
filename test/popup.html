@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Popup guard smoke test</title>
+</head>
+<body>
+  <h1>Popup guard smoke test</h1>
+  <button id="play">Simulate Play with an ad popup</button>
+  <a id="intentional" href="adblock.html" target="_blank" rel="noopener">Open the network smoke test in a new tab</a>
+  <p id="result" role="status">Ready.</p>
+  <script>
+    document.querySelector('#play').addEventListener('click', () => {
+      const ad = window.open('http://localhost:8765/test/adblock.html', '_blank');
+      document.querySelector('#result').textContent = ad ? 'Popup opened.' : 'Popup blocked.';
+    });
+  </script>
+</body>
+</html>

@@ -1,12 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Custom Adblock",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Blocks selected ad requests using local rules.",
-  "permissions": ["declarativeNetRequest"],
+  "permissions": ["declarativeNetRequest", "scripting"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "options_ui": { "page": "options.html", "open_in_tab": true },
   "declarative_net_request": {
     "rule_resources": [
-      { "id": "starter_rules", "enabled": true, "path": "rules.json" }
+      { "id": "starter_rules", "enabled": true, "path": "rules.json" },
+      { "id": "easylist", "enabled": true, "path": "easylist.json" }
     ]
   }
 }
