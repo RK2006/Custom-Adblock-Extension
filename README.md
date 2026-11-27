@@ -22,6 +22,14 @@ The guard applies to the exact hostname and scheme you select. It blocks blank a
 
 On `crackstreams.sc`, the guard also prevents the embedded player from opening new tabs. This applies to the player frame regardless of the ad destination. If a player option stops working, disable the guard and reload the page.
 
+## Get popup suggestions automatically
+
+Open Custom Adblock from Chrome’s toolbar or Extensions menu, click **Enable suggestions**, and approve Chrome’s navigation permission. A **!** badge appears when Chrome reports a possible ad tab, such as an external tab opened from a cross-origin iframe. Open the toolbar panel to **Enable strict mode** or **Ignore this site**. You can undo either decision with **Forget choice**.
+
+Strict mode closes future matching tabs after they open, so a tab may appear briefly. It can also close legitimate tabs from an embedded widget. Suggestions use the opener and first destination Chrome reports, so some redirects and popups will go unnoticed. Turning off suggestions pauses strict mode as well and keeps your saved choices. The existing manual popup guard has its own settings.
+
+The extension processes navigation events locally. It keeps pending suggestions for the browser session and remembers only your site origins and choices. It does not store destination URLs or tracking IDs.
+
 ## Auto-skip YouTube ads
 
 Open **Details → Extension options**, choose **Enable auto-skip**, approve access to `www.youtube.com`, and reload any open YouTube tabs. Auto-skip clicks the player's Skip Ad button once it is visible and enabled. It does not change playback speed or affect unskippable ads. To turn it off, choose **Disable auto-skip** and reload your YouTube tabs.

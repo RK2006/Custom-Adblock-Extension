@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Custom Adblock</title>
+  <style>
+    body { font: menu; min-width: 300px; max-width: 360px; margin: 16px; }
+    h1 { font-size: 16px; } h2 { font-size: 14px; }
+    li { overflow-wrap: anywhere; margin-block: 8px; }
+    button { margin-block: 4px; margin-inline-end: 4px; }
+  </style>
+  <script type="module" src="popup-suggestions.js"></script>
+</head>
+<body>
+  <h1>Popup suggestions</h1>
+  <p>Watch for possible ad tabs and suggest stricter blocking for the site that opened them.</p>
+  <button id="monitor-toggle" type="button" disabled>Enable suggestions</button>
+  <p id="monitor-status" role="status"></p>
+  <section id="suggestions" hidden>
+    <h2>Review possible popups</h2>
+    <p>Strict mode closes matching new tabs for that site. It can also close legitimate tabs from embedded widgets.</p>
+    <ul id="suggestion-list"></ul>
+  </section>
+  <section id="choices" hidden>
+    <h2>Saved site choices</h2>
+    <ul id="choice-list"></ul>
+  </section>
+  <button id="open-options" type="button">Extension options</button>
+</body>
+</html>

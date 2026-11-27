@@ -1,10 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Custom Adblock",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Blocks selected ad requests using local rules.",
-  "permissions": ["declarativeNetRequest", "scripting"],
+  "permissions": ["declarativeNetRequest", "scripting", "storage"],
+  "optional_permissions": ["webNavigation"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "popup-monitor.js", "type": "module" },
+  "action": { "default_title": "Custom Adblock", "default_popup": "popup-suggestions.html" },
   "options_ui": { "page": "options.html", "open_in_tab": true },
   "declarative_net_request": {
     "rule_resources": [
