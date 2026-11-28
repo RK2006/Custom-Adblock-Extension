@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="toolbar-document">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,19 +8,25 @@
   <script type="module" src="popup-suggestions.js"></script>
 </head>
 <body class="toolbar" data-view="toolbar">
-  <main>
-    <header class="page-header">
-      <h1>Popup alerts</h1>
+  <header class="masthead toolbar-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <h1>Custom Adblock</h1>
+    </div>
+  </header>
+  <main class="toolbar-content">
+    <div class="page-header">
+      <h2>Popup alerts</h2>
       <span id="monitor-chip" class="chip">Loading</span>
-    </header>
-    <p id="popup-summary" class="muted" role="status"></p>
+    </div>
+    <p id="popup-summary" class="overview" role="status"></p>
     <section id="suggestions" class="alert-panel" hidden>
-      <h2 id="pending-heading">Sites to review</h2>
+      <h3 id="pending-heading">Sites to review</h3>
       <ul id="suggestion-list" class="site-list"></ul>
     </section>
     <p id="monitor-status" class="muted" role="status"></p>
     <button id="monitor-toggle" class="primary" type="button" disabled>Enable alerts</button>
-    <footer><a href="options.html#popup-alerts" target="_blank" rel="noopener" id="site-settings">Site settings</a></footer>
+    <footer class="toolbar-footer"><a href="options.html#popup-alerts" target="_blank" rel="noopener" id="site-settings">Site settings</a></footer>
   </main>
 </body>
 </html>

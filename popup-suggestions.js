@@ -45,7 +45,10 @@ function siteItem(origin, explanation, ...actions) {
   const controls = document.createElement('div');
   controls.className = 'controls';
   controls.append(...actions);
-  item.append(title, detail, controls);
+  const description = document.createElement('div');
+  description.className = 'site-description';
+  description.append(title, detail);
+  item.append(description, controls);
   return item;
 }
 
@@ -74,12 +77,16 @@ async function refresh() {
   toggle.textContent = enabled ? 'Turn off alerts and strict mode' : 'Enable alerts';
   toggle.disabled = false;
   toggle.hidden = toolbar && enabled;
-  document.querySelector('#monitor-chip').textContent = enabled ? 'Enabled' : 'Off';
+  const chip = document.querySelector('#monitor-chip');
+  chip.textContent = enabled ? 'Monitoring' : 'Off';
+  chip.dataset.enabled = String(enabled);
   const alerts = enabled ? pendingSuggestions(pending, choices) : [];
   alerts.sort((a, b) => (b.seenAt ?? 0) - (a.seenAt ?? 0));
   const visible = toolbar ? alerts.slice(0, 3) : alerts;
   const count = alerts.length;
-  document.querySelector('#popup-summary').textContent = !enabled ? 'Get an alert when a site opens a possible ad tab.'
+  const summary = document.querySelector('#popup-summary');
+  summary.dataset.state = !enabled ? 'off' : count ? 'review' : 'clear';
+  summary.textContent = !enabled ? 'Get an alert when a site opens a possible ad tab.'
     : !count ? 'No popup alerts to review.'
     : 'Strict mode closes matching tabs from the chosen site, including some legitimate tabs from embedded widgets.';
   document.querySelector('#pending-heading').textContent = toolbar && count > visible.length
