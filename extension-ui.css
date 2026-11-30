@@ -136,6 +136,7 @@ p:empty { display: none; }
 .panel { background: var(--surface); box-shadow: var(--shadow); }
 .alert-panel { background: var(--alert-bg); border-color: var(--alert-line); }
 .alert-panel h2, .alert-panel h3 { color: var(--alert); }
+.alert-explanation { color: var(--muted); font-size: .9rem; margin-block: 6px 0; }
 .toolbar .alert-panel { padding: 12px; }
 .toolbar .alert-panel li:last-child { padding-bottom: 0; }
 .panel > p:last-child { margin-block-end: 0; }

@@ -24,15 +24,17 @@ On `crackstreams.sc`, the guard also prevents the embedded player from opening n
 
 ## Get popup suggestions automatically
 
-Open Custom Adblock from Chrome’s toolbar or Extensions menu, click **Enable alerts**, and approve Chrome’s navigation permission. Pin the extension to see the red badge with the number of sites to review. The toolbar shows the three most recent alerts and lets you **Enable strict mode** or **Ignore this site**. Choose **Manage sites** for the full alert list and searchable saved decisions, or to undo a decision with **Forget choice**.
+Open Custom Adblock from Chrome’s toolbar or Extensions menu, click **Enable alerts**, and approve Chrome’s navigation permission. Pin the extension to see the red badge with the number of sites to review. The toolbar shows the three most recent alerts. Choose **Block similar popups** to enable Strict mode for that site, or **Ignore this site** to mute its alerts. Choose **Manage sites** for the full alert list and searchable saved decisions, or to undo a decision with **Forget choice**.
 
 Strict mode closes future matching tabs after they open, so a tab may appear briefly. It can also close legitimate tabs from an embedded widget. Suggestions use the opener and first destination Chrome reports, so some redirects and popups will go unnoticed. Turning off suggestions pauses strict mode as well and keeps your saved choices. The existing manual popup guard has its own settings.
 
 The extension processes navigation events locally. It keeps pending suggestions for the browser session and remembers only your site origins and choices. It does not store destination URLs or tracking IDs.
 
-## Auto-skip YouTube ads
+## Filter YouTube video ads
 
-Open **Details → Extension options**, choose **Enable auto-skip**, approve access to `www.youtube.com`, and reload any open YouTube tabs. Auto-skip clicks the player's Skip Ad button once it is visible and enabled. It does not change playback speed or affect unskippable ads. To turn it off, choose **Disable auto-skip** and reload your YouTube tabs.
+Open **Details → Extension options**, select **Enable ad filtering**, approve access to `www.youtube.com`, and reload YouTube. This experimental setting removes known ad fields from the initial player data and same-origin player API responses. It keeps video URLs and playback data intact. It can miss ads delivered through other endpoints or already combined with the video stream. If videos stop loading normally, select **Disable ad filtering** and reload.
+
+**Auto-skip** is a separate setting that tries the visible Skip Ad button. Some versions of the player reject script-generated clicks.
 
 ## Verify locally
 

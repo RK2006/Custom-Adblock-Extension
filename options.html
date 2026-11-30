@@ -33,6 +33,7 @@
       </section>
       <div id="suggestions" class="alert-panel" hidden>
         <h2 id="pending-heading">Sites to review</h2>
+        <p id="strict-explanation" class="alert-explanation">Blocking similar popups turns on Strict mode for that site. It closes matching new tabs automatically, including some legitimate ones.</p>
         <ul id="suggestion-list" class="site-list"></ul>
       </div>
       <section id="choices" class="panel saved-sites">
@@ -69,8 +70,14 @@
         <p id="status" class="muted" role="status">Loading settings…</p>
       </section>
       <section class="panel" id="youtube">
+        <h2>YouTube ad filtering</h2>
+        <p class="muted">Experimental. Filter ad data before playback. If a video stops loading, turn filtering off and reload YouTube.</p>
+        <button id="youtube-filter-toggle" class="primary" type="button" disabled>Enable ad filtering</button>
+        <p id="youtube-filter-status" class="muted" role="status">Loading settings…</p>
+      </section>
+      <section class="panel">
         <h2>YouTube auto-skip</h2>
-        <p class="muted">Click YouTube’s Skip Ad button automatically when it becomes available.</p>
+        <p class="muted">Try the Skip Ad button when it appears. Some versions of the YouTube player ignore this automatic click.</p>
         <button id="youtube-toggle" class="primary" type="button" disabled>Enable auto-skip</button>
         <p id="youtube-status" class="muted" role="status">Loading settings…</p>
       </section>

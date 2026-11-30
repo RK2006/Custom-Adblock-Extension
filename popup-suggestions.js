@@ -33,6 +33,9 @@ function button(label, action) {
 async function saveChoice(origin, choice) {
   await chrome.storage.local.set({ [choicePrefix + origin]: choice });
   await chrome.storage.session.remove(suggestionPrefix + origin);
+  status.textContent = choice === 'strict'
+    ? `Strict mode is on for ${origin}. You can undo it in Saved sites.`
+    : `Alerts are muted for ${origin}. You can undo this in Saved sites.`;
 }
 
 function siteItem(origin, explanation, ...actions) {
@@ -88,14 +91,18 @@ async function refresh() {
   summary.dataset.state = !enabled ? 'off' : count ? 'review' : 'clear';
   summary.textContent = !enabled ? 'Get an alert when a site opens a possible ad tab.'
     : !count ? 'No popup alerts to review.'
-    : 'Strict mode closes matching tabs from the chosen site, including some legitimate tabs from embedded widgets.';
+    : 'Did this site open a tab you didn’t want? Choose Block similar popups.';
   document.querySelector('#pending-heading').textContent = toolbar && count > visible.length
     ? `Latest ${visible.length} of ${count} alerts` : `Sites to review (${count})`;
   suggestionList.replaceChildren(...visible.map(({ origin, reason }) => {
-    const strict = button('Enable strict mode', () => saveChoice(origin, 'strict'));
+    const strict = button('Block similar popups', () => saveChoice(origin, 'strict'));
     strict.className = 'primary';
-    return siteItem(origin, reason === 'ad-destination' ? 'Ad campaign link' : 'New tab from an embedded frame',
-      strict, button('Ignore this site', () => saveChoice(origin, 'ignore')));
+    strict.setAttribute('aria-label', `Block similar popups from ${origin}`);
+    strict.setAttribute('aria-describedby', 'strict-explanation');
+    const ignore = button('Ignore this site', () => saveChoice(origin, 'ignore'));
+    ignore.setAttribute('aria-label', `Ignore alerts from ${origin}`);
+    return siteItem(origin, reason === 'ad-destination' ? 'Opened a tab with an ad campaign link'
+      : 'An embedded frame opened a possible ad tab', strict, ignore);
   }));
   document.querySelector('#suggestions').hidden = !count;
 

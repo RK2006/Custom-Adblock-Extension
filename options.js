@@ -4,9 +4,6 @@ const site = document.querySelector('#site');
 const enable = document.querySelector('#enable');
 const disable = document.querySelector('#disable');
 const status = document.querySelector('#status');
-const youtubeToggle = document.querySelector('#youtube-toggle');
-const youtubeStatus = document.querySelector('#youtube-status');
-const youtubeScriptId = 'youtube-auto-skip';
 const youtubePattern = 'https://www.youtube.com/*';
 
 async function releaseUnusedPermission(pattern) {
@@ -80,47 +77,58 @@ disable.addEventListener('click', async () => {
 
 refresh().catch(error => { status.textContent = error.message; });
 
-async function refreshYouTube(message) {
-  const [script] = await chrome.scripting.getRegisteredContentScripts({ ids: [youtubeScriptId] });
-  const enabled = Boolean(script);
-  youtubeToggle.dataset.enabled = String(enabled);
-  youtubeToggle.textContent = enabled ? 'Disable auto-skip' : 'Enable auto-skip';
-  youtubeToggle.disabled = false;
-  youtubeStatus.textContent = message ?? (enabled ? 'YouTube auto-skip is on.' : 'YouTube auto-skip is off.');
-}
+function bindYouTubeSetting({ id, label, toggleId, statusId, runAt, world }) {
+  const toggle = document.querySelector(toggleId);
+  const feedback = document.querySelector(statusId);
+  let enabled = false;
 
-function showYouTubeError(error) {
-  youtubeStatus.textContent = error.message;
-}
-
-youtubeToggle.addEventListener('click', async () => {
-  youtubeToggle.disabled = true;
-  let message;
-  try {
-    if (youtubeToggle.dataset.enabled === 'true') {
-      await chrome.scripting.unregisterContentScripts({ ids: [youtubeScriptId] });
-      await releaseUnusedPermission(youtubePattern);
-      message = 'Auto-skip disabled. Reload any open YouTube tabs.';
-    } else if (await chrome.permissions.request({ origins: [youtubePattern] })) {
-      try {
-        await chrome.scripting.registerContentScripts([{
-          id: youtubeScriptId,
-          matches: [youtubePattern],
-          js: ['youtube-auto-skip.js'],
-          runAt: 'document_idle',
-        }]);
-      } catch (error) {
-        await releaseUnusedPermission(youtubePattern);
-        throw error;
-      }
-      message = 'Auto-skip enabled. Reload any open YouTube tabs.';
-    } else {
-      message = 'YouTube site permission was declined.';
-    }
-  } catch (error) {
-    message = error.message;
+  async function refreshSetting(message) {
+    const [script] = await chrome.scripting.getRegisteredContentScripts({ ids: [id] });
+    enabled = Boolean(script);
+    toggle.textContent = `${enabled ? 'Disable' : 'Enable'} ${label.toLowerCase()}`;
+    toggle.disabled = false;
+    feedback.textContent = message ?? `YouTube ${label.toLowerCase()} is ${enabled ? 'on' : 'off'}.`;
   }
-  await refreshYouTube(message).catch(showYouTubeError);
-});
 
-refreshYouTube().catch(showYouTubeError);
+  function showError(error) {
+    feedback.textContent = error.message;
+  }
+
+  toggle.addEventListener('click', async () => {
+    toggle.disabled = true;
+    let message;
+    try {
+      if (enabled) {
+        await chrome.scripting.unregisterContentScripts({ ids: [id] });
+        await releaseUnusedPermission(youtubePattern);
+        message = `${label} disabled. Reload any open YouTube tabs.`;
+      } else if (await chrome.permissions.request({ origins: [youtubePattern] })) {
+        try {
+          await chrome.scripting.registerContentScripts([{
+            id, matches: [youtubePattern], js: [`${id}.js`], runAt, world,
+          }]);
+        } catch (error) {
+          await releaseUnusedPermission(youtubePattern);
+          throw error;
+        }
+        message = `${label} enabled. Reload any open YouTube tabs.`;
+      } else {
+        message = 'YouTube site permission was declined.';
+      }
+    } catch (error) {
+      message = error.message;
+    }
+    await refreshSetting(message).catch(showError);
+  });
+
+  refreshSetting().catch(showError);
+}
+
+bindYouTubeSetting({
+  id: 'youtube-auto-skip', label: 'Auto-skip', toggleId: '#youtube-toggle', statusId: '#youtube-status',
+  runAt: 'document_idle', world: 'ISOLATED',
+});
+bindYouTubeSetting({
+  id: 'youtube-ad-filter', label: 'Ad filtering', toggleId: '#youtube-filter-toggle', statusId: '#youtube-filter-status',
+  runAt: 'document_start', world: 'MAIN',
+});
