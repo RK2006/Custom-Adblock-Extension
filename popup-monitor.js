@@ -1,4 +1,5 @@
 import { choicePrefix, monitorPermission, pendingSuggestions, popupReason, suggestionPrefix, webUrl } from './popup-policy.js';
+import { addReporterToExistingFilter } from './youtube-filter-registration.js';
 
 async function inspectNewTab(details) {
   const navigation = chrome.webNavigation;
@@ -54,6 +55,13 @@ chrome.permissions.onRemoved.addListener(async ({ permissions }) => {
   await chrome.storage.session.remove(Object.keys(session).filter(key => key.startsWith(suggestionPrefix)));
   await refreshBadge();
 });
-chrome.storage.onChanged.addListener(() => { refreshBadge().catch(console.error); });
+chrome.storage.onChanged.addListener(changes => {
+  if (Object.keys(changes).some(key => key.startsWith(choicePrefix) || key.startsWith(suggestionPrefix))) {
+    refreshBadge().catch(console.error);
+  }
+});
 chrome.runtime.onStartup.addListener(() => { refreshBadge().catch(console.error); });
-chrome.runtime.onInstalled.addListener(() => { refreshBadge().catch(console.error); });
+chrome.runtime.onInstalled.addListener(() => {
+  refreshBadge().catch(console.error);
+  addReporterToExistingFilter().catch(console.error);
+});

@@ -5,25 +5,45 @@
   const { parse, stringify } = JSON;
   const { defineProperty, getOwnPropertyDescriptor, hasOwn } = Object;
   const playerResponses = new WeakSet();
+  let removedAdDataOnPage = false;
 
-  function removeAdFields(response) {
-    if (!response || typeof response !== 'object') return false;
-    let changed = false;
+  function reportRemoval() {
+    document.dispatchEvent(new Event('custom-adblock:youtube-ad-filtered'));
+  }
+
+  // The page-world filter and isolated reporter may start in either order.
+  document.addEventListener('custom-adblock:youtube-filter-activity-ready', () => {
+    if (removedAdDataOnPage) reportRemoval();
+  }, { once: true });
+
+  function removeAdFields(response, result) {
+    if (!response || typeof response !== 'object') return;
     for (const field of adFields) {
-      if (hasOwn(response, field) && deleteProperty(response, field)) changed = true;
+      if (!hasOwn(response, field)) continue;
+      const data = response[field];
+      if (!deleteProperty(response, field)) continue;
+      result.changed = true;
+      if (data && (typeof data !== 'object' || Object.keys(data).length)) result.removedAdData = true;
     }
-    return changed;
+  }
+
+  function prune(payload, result) {
+    if (Array.isArray(payload)) {
+      for (const item of payload) prune(item, result);
+    } else if (payload && typeof payload === 'object') {
+      removeAdFields(payload, result);
+      removeAdFields(payload.playerResponse, result);
+    }
   }
 
   function prunePayload(payload) {
-    if (Array.isArray(payload)) {
-      let changed = false;
-      for (const item of payload) if (prunePayload(item)) changed = true;
-      return changed;
+    const result = { changed: false, removedAdData: false };
+    prune(payload, result);
+    if (result.removedAdData) {
+      removedAdDataOnPage = true;
+      reportRemoval();
     }
-    if (!payload || typeof payload !== 'object') return false;
-    const changed = removeAdFields(payload);
-    return removeAdFields(payload.playerResponse) || changed;
+    return result.changed;
   }
 
   function pruneText(text) {

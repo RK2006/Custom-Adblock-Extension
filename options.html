@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Custom Adblock settings</title>
   <link rel="stylesheet" href="extension-ui.css">
-  <script src="options.js" defer></script>
+  <script src="options.js" type="module"></script>
   <script src="popup-suggestions.js" type="module"></script>
 </head>
 <body class="settings" data-view="settings">
@@ -74,6 +74,7 @@
         <p class="muted">Experimental. Filter ad data before playback. If a video stops loading, turn filtering off and reload YouTube.</p>
         <button id="youtube-filter-toggle" class="primary" type="button" disabled>Enable ad filtering</button>
         <p id="youtube-filter-status" class="muted" role="status">Loading settings…</p>
+        <p id="youtube-last-filtered" class="muted" role="status"></p>
       </section>
       <section class="panel">
         <h2>YouTube auto-skip</h2>

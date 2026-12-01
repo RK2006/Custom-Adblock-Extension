@@ -77,14 +77,15 @@ disable.addEventListener('click', async () => {
 
 refresh().catch(error => { status.textContent = error.message; });
 
-function bindYouTubeSetting({ id, label, toggleId, statusId, runAt, world }) {
+function bindYouTubeSetting({ scripts, label, toggleId, statusId }) {
   const toggle = document.querySelector(toggleId);
   const feedback = document.querySelector(statusId);
+  const ids = scripts.map(script => script.id);
   let enabled = false;
 
   async function refreshSetting(message) {
-    const [script] = await chrome.scripting.getRegisteredContentScripts({ ids: [id] });
-    enabled = Boolean(script);
+    const registered = await chrome.scripting.getRegisteredContentScripts({ ids });
+    enabled = registered.some(script => script.id === ids[0]);
     toggle.textContent = `${enabled ? 'Disable' : 'Enable'} ${label.toLowerCase()}`;
     toggle.disabled = false;
     feedback.textContent = message ?? `YouTube ${label.toLowerCase()} is ${enabled ? 'on' : 'off'}.`;
@@ -99,14 +100,13 @@ function bindYouTubeSetting({ id, label, toggleId, statusId, runAt, world }) {
     let message;
     try {
       if (enabled) {
-        await chrome.scripting.unregisterContentScripts({ ids: [id] });
+        const registered = await chrome.scripting.getRegisteredContentScripts({ ids });
+        if (registered.length) await chrome.scripting.unregisterContentScripts({ ids: registered.map(script => script.id) });
         await releaseUnusedPermission(youtubePattern);
         message = `${label} disabled. Reload any open YouTube tabs.`;
       } else if (await chrome.permissions.request({ origins: [youtubePattern] })) {
         try {
-          await chrome.scripting.registerContentScripts([{
-            id, matches: [youtubePattern], js: [`${id}.js`], runAt, world,
-          }]);
+          await chrome.scripting.registerContentScripts(scripts);
         } catch (error) {
           await releaseUnusedPermission(youtubePattern);
           throw error;
@@ -125,10 +125,26 @@ function bindYouTubeSetting({ id, label, toggleId, statusId, runAt, world }) {
 }
 
 bindYouTubeSetting({
-  id: 'youtube-auto-skip', label: 'Auto-skip', toggleId: '#youtube-toggle', statusId: '#youtube-status',
-  runAt: 'document_idle', world: 'ISOLATED',
+  label: 'Auto-skip', toggleId: '#youtube-toggle', statusId: '#youtube-status',
+  scripts: [{ id: 'youtube-auto-skip', matches: [youtubePattern], js: ['youtube-auto-skip.js'], runAt: 'document_idle' }],
 });
 bindYouTubeSetting({
-  id: 'youtube-ad-filter', label: 'Ad filtering', toggleId: '#youtube-filter-toggle', statusId: '#youtube-filter-status',
-  runAt: 'document_start', world: 'MAIN',
+  label: 'Ad filtering', toggleId: '#youtube-filter-toggle', statusId: '#youtube-filter-status',
+  scripts: youtubeFilterScripts([youtubePattern]),
+});
+import { lastFilteredKey, youtubeFilterScripts } from './youtube-filter-registration.js';
+
+
+const lastFiltered = document.querySelector('#youtube-last-filtered');
+function showLastFiltered(value) {
+  lastFiltered.textContent = Number.isFinite(value)
+    ? `Last filtered: ${new Date(value).toLocaleString()}`
+    : 'Last filtered: No ad data detected yet.';
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && lastFilteredKey in changes) showLastFiltered(changes[lastFilteredKey].newValue);
+});
+chrome.storage.local.get(lastFilteredKey).then(data => showLastFiltered(data[lastFilteredKey])).catch(() => {
+  lastFiltered.textContent = 'Last filtered: Unavailable.';
 });

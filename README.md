@@ -36,6 +36,8 @@ Open **Details → Extension options**, select **Enable ad filtering**, approve 
 
 **Auto-skip** is a separate setting that tries the visible Skip Ad button. Some versions of the player reject script-generated clicks.
 
+**Last filtered** updates when the YouTube filter removes nonempty ad data. The timestamp is saved locally without video titles, URLs, or ad details. A recent timestamp confirms that the filter removed data, though it does not prove that every ad was blocked.
+
 ## Verify locally
 
 From the repository folder, run:
