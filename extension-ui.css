@@ -150,6 +150,11 @@ p:empty { display: none; }
 .site-description p { margin-block: 2px 7px; font-size: .9rem; }
 .saved-sites li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px; }
 .saved-sites .site-description p { margin-block-end: 0; }
+.exception-editor { flex: 0 0 100%; min-width: 0; }
+.exception-editor summary { cursor: pointer; color: var(--muted); }
+.exception-editor label { margin-block-start: 8px; }
+.exception-list { list-style: none; padding: 0; margin-block: 6px; }
+.exception-list li { font-size: .9rem; overflow-wrap: anywhere; }
 .settings .alert-panel li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px; }
 .settings .alert-panel .site-description p { margin-block-end: 0; }
 .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(122px, auto); gap: 10px; margin-block: 12px; }

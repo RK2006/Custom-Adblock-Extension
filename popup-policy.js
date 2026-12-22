@@ -1,6 +1,7 @@
 export const monitorPermission = { permissions: ['webNavigation'] };
 export const suggestionPrefix = 'popupSuggestion:';
 export const choicePrefix = 'popupChoice:';
+export const exceptionPrefix = 'popupExceptions:';
 
 export function pendingSuggestions(session, choices) {
   return Object.entries(session)

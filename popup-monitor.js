@@ -1,4 +1,4 @@
-import { choicePrefix, monitorPermission, pendingSuggestions, popupReason, suggestionPrefix, webUrl } from './popup-policy.js';
+import { choicePrefix, exceptionPrefix, monitorPermission, pendingSuggestions, popupReason, suggestionPrefix, webUrl } from './popup-policy.js';
 import { addReporterToExistingFilter } from './youtube-filter-registration.js';
 
 async function inspectNewTab(details) {
@@ -6,17 +6,26 @@ async function inspectNewTab(details) {
   const source = webUrl((await navigation.getFrame({ tabId: details.sourceTabId, frameId: 0 }))?.url);
   if (!source) return;
 
+  const choiceKey = choicePrefix + source.origin;
+  const exceptionKey = exceptionPrefix + source.origin;
+  const preferences = await chrome.storage.local.get([choiceKey, exceptionKey]);
+  const choice = preferences[choiceKey];
+  if (choice === 'strict') {
+    const destination = webUrl(details.url);
+    const exceptions = preferences[exceptionKey];
+    const allowed = destination && Array.isArray(exceptions) && exceptions.includes(destination.origin);
+    if (!allowed && await chrome.permissions.contains(monitorPermission)) await chrome.tabs.remove(details.tabId);
+    return;
+  }
+  if (choice) return;
+
   const frame = details.sourceFrameId > 0
     ? webUrl((await navigation.getFrame({ tabId: details.sourceTabId, frameId: details.sourceFrameId }))?.url)
     : undefined;
   const reason = popupReason(source, frame, details.url);
   if (!reason) return;
 
-  const choiceKey = choicePrefix + source.origin;
-  const choice = (await chrome.storage.local.get(choiceKey))[choiceKey];
-  if (choice === 'strict') {
-    if (await chrome.permissions.contains(monitorPermission)) await chrome.tabs.remove(details.tabId);
-  } else if (!choice && await chrome.permissions.contains(monitorPermission)) {
+  if (await chrome.permissions.contains(monitorPermission)) {
     await chrome.storage.session.set({ [suggestionPrefix + source.origin]: { reason, seenAt: Date.now() } });
   }
 }

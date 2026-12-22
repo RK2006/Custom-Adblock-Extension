@@ -24,9 +24,9 @@ On `crackstreams.sc`, the guard also prevents the embedded player from opening n
 
 ## Get popup suggestions automatically
 
-Open Custom Adblock from Chrome’s toolbar or Extensions menu, click **Enable alerts**, and approve Chrome’s navigation permission. Pin the extension to see the red badge with the number of sites to review. The toolbar shows the three most recent alerts. Choose **Block similar popups** to enable Strict mode for that site, or **Ignore this site** to mute its alerts. Choose **Manage sites** for the full alert list and searchable saved decisions, or to undo a decision with **Forget choice**.
+Open Custom Adblock from Chrome’s toolbar or Extensions menu, click **Enable alerts**, and approve Chrome’s navigation permission. Pin the extension to see the red badge with the number of sites to review. The toolbar shows the three most recent alerts. Choose **Block new tabs** to enable Strict mode for that site, or **Ignore this site** to mute its alerts. Choose **Manage sites** for the full alert list and searchable saved decisions, or to undo a decision with **Forget choice**.
 
-Strict mode closes future matching tabs after they open, so a tab may appear briefly. It can also close legitimate tabs from an embedded widget. Suggestions use the opener and first destination Chrome reports, so some redirects and popups will go unnoticed. Turning off suggestions pauses strict mode as well and keeps your saved choices. The existing manual popup guard has its own settings.
+Strict mode closes every new tab Chrome reports as opened by that saved site, including blank tabs, unfamiliar destinations and legitimate links. A tab may appear briefly. Existing Strict mode choices automatically use the stronger behavior. Expand **Allowed destinations** on a saved site to permit specific destination origins, such as a login provider. The exception applies to the initial URL Chrome reports, so redirects from an allowed destination are permitted. Choices and exceptions match exact origins (scheme, hostname and port). Turning off alerts pauses strict mode and keeps saved choices. The manual popup guard has its own settings.
 
 The extension processes navigation events locally. It keeps pending suggestions for the browser session and remembers only your site origins and choices. It does not store destination URLs or tracking IDs.
 
